@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import CategoriaItem from './components/CategoriaItem.vue'
+import LoginForm from './components/LoginForm.vue'
 
 const categorias = ref([])
 const carregando = ref(true)
@@ -26,6 +27,7 @@ onMounted(carregarCategorias)
 
 <template>
   <main>
+    <LoginForm />
     <h1>Categorias da pizzaria</h1>
     <p v-if="carregando">Carregando...</p>
     <template v-else-if="erro">
