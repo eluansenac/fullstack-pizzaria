@@ -1,44 +1,27 @@
 <script setup>
-import { onMounted, ref } from 'vue'
-import CategoriaItem from './components/CategoriaItem.vue'
-import LoginForm from './components/LoginForm.vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from './stores/auth.js'
 
-const categorias = ref([])
-const carregando = ref(true)
-const erro = ref('')
+const auth = useAuthStore(), router = useRouter()
 
-async function carregarCategorias() {
-  carregando.value = true
-  erro.value = ''
-  try {
-    const resposta = await fetch('/api/categorias')
-    if (!resposta.ok) throw new Error(`A API respondeu ${resposta.status}`)
-    categorias.value = await resposta.json()
-  } catch (falha) {
-    console.error('Erro ao carregar categorias:', falha)
-    erro.value = 'Não foi possível carregar.'
-  } finally {
-    carregando.value = false
-  }
+function sair() {
+  auth.sair()
+  router.replace('/login')
 }
-
-onMounted(carregarCategorias)
 </script>
 
 <template>
-  <main>
-    <LoginForm />
-    <h1>Categorias da pizzaria</h1>
-    <p v-if="carregando">Carregando...</p>
-    <template v-else-if="erro">
-      <p role="alert">{{ erro }}</p>
-      <button type="button" @click="carregarCategorias">Tentar novamente</button>
-    </template>
-    <p v-else-if="categorias.length === 0">Nenhuma categoria cadastrada.</p>
-    <ul v-else>
-      <CategoriaItem v-for="c in categorias"
-        :key="c.id" :nome="c.nome" />
-    </ul>
-  </main>
+  <nav>
+    <RouterLink to="/">Cardápio</RouterLink>
+    <RouterLink v-if="!auth.autenticado" to="/login">Login</RouterLink>
+    <RouterLink v-if="auth.autenticado" to="/dashboard">Painel</RouterLink>
+    <RouterLink v-if="auth.administrador" to="/admin">Admin</RouterLink>
+    <button v-if="auth.autenticado" @click="sair">Sair</button>
+  </nav>
+  <RouterView />
 </template>
 
+<style scoped>
+/* O Vue remove os espaços entre os links; o gap mantém o menu legível. */
+nav { display: flex; gap: 1rem; }
+</style>
